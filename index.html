@@ -2500,7 +2500,7 @@ const S=[
  story:'יירטתם שליח של יוליוס קיסר. הוא נשא הודעה מוצפנת. מרגל לחש לכם שקיסר תמיד מתחיל את ההודעות שלו במילה "הסיסמה". (בצופן אין אותיות סופיות.)',
  body:()=>`<div class="cipher">${caesar('הסיסמה היא רוביקון',3)}</div>
    <div class="abc">${[...ABC].map(c=>`<span>${c}</span>`).join('')}</div>`,
- q:'מה הסיסמה?',ok:a=>norm(a)===norm('רוביקון'),
+ q:'מה הסיסמה?',text:true,ok:a=>norm(a)===norm('רוביקון'),
  hints:['השוו את האות הראשונה בהודעה המוצפנת לאות ה.','כל האותיות זזו באלף־בית אותו מספר צעדים.','3 צעדים קדימה. כדי לפענח, זוזו 3 צעדים אחורה.'],
  fact:'בצופן קיסר יש רק 21 מפתחות אפשריים. מחשב יכול לנסות את כולם בפחות ממיליונית שנייה, ולכן היום מצפינים אחרת לגמרי.'},
 
@@ -2564,7 +2564,7 @@ function render(){
     <h2>${s.title}</h2><p>${s.story}</p>
     <div class="card">${s.body()}</div>
     <div class="card" id="qa"><b>${s.q}</b>
-      <form class="ans" id="af"><input id="ai" autocomplete="off" inputmode="${/מספר|כמה|\?$|=/.test(s.q)?'decimal':'text'}"><button>בדיקה</button></form>
+      <form class="ans" id="af"><input id="ai" autocomplete="off" inputmode="${s.text?'text':'numeric'}"><button>בדיקה</button></form>
       <p id="amsg" class="mute" style="margin:6px 0 0"></p>
       <div class="hint" id="hints"></div></div>
     <div id="win"></div>`;

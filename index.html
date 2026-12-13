@@ -66,7 +66,7 @@ input{font:inherit;font-size:20px;padding:10px 14px;border-radius:12px;border:2p
 .letters{display:flex;gap:8px;justify-content:center;direction:rtl;margin:10px 0}
 .letters span{font-family:"Secular One";font-size:40px;width:56px;height:64px;display:grid;place-items:center;background:#0b1b1d;border:2px solid var(--line);border-radius:12px;color:var(--sand)}
 .tablet{background:var(--clay);border-radius:14px 22px 16px 26px;padding:12px 14px;color:var(--clayink);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18);direction:ltr;text-align:center}
-.tablet svg{height:56px;display:block;margin:0 auto}
+.tablet svg{height:60px;max-width:100%;display:block;margin:0 auto 4px}
 .tablet b{font-size:20px;direction:rtl;display:block}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .abc{direction:rtl;display:flex;flex-wrap:wrap;gap:4px;font-family:"Secular One";font-size:20px}
@@ -2462,17 +2462,19 @@ const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* cuneiform: groups = [sixties, units] */
 function cune(groups){
-  let x=4,out='';
+  let x=2,out='';const H=64;
   for(const g of groups){
-    const t=Math.floor(g/10),o=g%10;
-    for(let i=0;i<t;i++){out+=`<path d="M${x+16} ${8+i%2*4} L${x} ${24+i%2*4} L${x+16} ${40+i%2*4} L${x+12} ${24+i%2*4}Z"/>`;x+=13}
-    if(t)x+=6;
+    const t=Math.floor(g/10),o=g%10,x0=x;x+=8;
+    for(let i=0;i<t;i++){const y=14+i%2*6;out+=`<path d="M${x+16} ${y} L${x} ${y+16} L${x+16} ${y+32} L${x+12} ${y+16}Z"/>`;x+=15}
+    if(t)x+=10;
     const rows=o<=3?[o]:o<=6?[3,o-3]:[3,3,o-6];
-    const cols=Math.max(...rows,0);
-    rows.forEach((n,r)=>{for(let k=0;k<n;k++){const X=x+k*13,Y=4+r*17;out+=`<path d="M${X} ${Y} h12 l-6 7z"/><rect x="${X+5}" y="${Y+6}" width="2.4" height="${rows.length>1?10:34}"/>`}});
-    x+=cols*13+26;
+    const cols=o?Math.max(...rows):0;
+    rows.forEach((n,r)=>{for(let k=0;k<n;k++){const X=x+k*13,Y=10+r*16;out+=`<path d="M${X} ${Y} h12 l-6 7z"/><rect x="${X+5}" y="${Y+6}" width="2.4" height="${rows.length>1?9:34}"/>`}});
+    x+=cols*13+(cols?4:0)+6;
+    out+=`<rect x="${x0}" y="2" width="${x-x0}" height="${H-4}" rx="8" fill="none" stroke="#5a3d1c" stroke-width="1.6" stroke-dasharray="4 3" opacity=".7"/>`;
+    x+=10;
   }
-  return `<svg viewBox="0 0 ${x-18} 56" fill="#5a3d1c">${out}</svg>`;
+  return `<svg viewBox="0 0 ${x-8} ${H}" fill="#5a3d1c">${out}</svg>`;
 }
 
 /* ---------- stations ---------- */
@@ -2483,7 +2485,7 @@ const S=[
    ${[[[32],'32'],[[1,1],'61'],[[1,10],'70']].map(([g,v])=>`<div class="tablet">${cune(g)}<b>= ${v}</b></div>`).join('')}
    <div class="tablet" style="outline:3px dashed var(--acc)">${cune([2,45])}<b>= ?</b></div></div>`,
  q:'איזה מספר כתוב על הלוח האחרון?',ok:a=>norm(a)==='165',
- hints:['ב‑61, היתד השמאלית לא שווה 1.','חשבו על השעון: 61 דקות הן שעה ודקה אחת.','הקבוצה השמאלית שווה פי 60. כלומר, 2×60 ועוד…'],
+ hints:['ב‑61, היתד שבמשבצת השמאלית לא שווה 1.','חשבו על השעון: 61 דקות הן שעה ודקה אחת.','המשבצת השמאלית שווה פי 60. כלומר, 2×60 ועוד…'],
  fact:'הבבלים ספרו בבסיס 60. זו הסיבה שבשעה יש 60 דקות ובמעגל 360 מעלות.'},
 
 {place:'אלכסנדריה, מצרים',year:'240 לפני הספירה',title:'ארטוסתנס מודד את העולם',letter:'ש',

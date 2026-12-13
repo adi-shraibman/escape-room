@@ -2617,22 +2617,36 @@ function final(){
 
 /* ---------- Eratosthenes figure ---------- */
 function drawEratos(){
-  const cx=230,cy=150,R=95,A=24,el=$('#eratos');
+  const cx=235,cy=150,R=95,A=24,ra=A*Math.PI/180,L=40,el=$('#eratos');
   const pt=(deg,r)=>[cx-r*Math.cos(deg*Math.PI/180),cy-r*Math.sin(deg*Math.PI/180)];
-  const [sx,sy]=pt(0,R),[sx2,sy2]=pt(0,R+38);
-  const [ax,ay]=pt(A,R),[ax2,ay2]=pt(A,R+38);
+  const hitX=y=>Math.abs(y-cy)<R?cx-Math.sqrt(R*R-(y-cy)**2):400;
+  const [sx,sy]=pt(0,R),[sx2,sy2]=pt(0,R+L);
+  const [ax,ay]=pt(A,R),[ax2,ay2]=pt(A,R+L);
+  const hx=hitX(ay2);
   let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#1f4a6b" stroke="#7fb3d5" stroke-width="2"/>`;
-  [40,62,ay2,sy,200,230].forEach(y=>s+=`<line x1="0" y1="${y}" x2="${y===ay2?ax2:y===sy?sx2:0+(y<cy?150:150)}" y2="${y}" stroke="#e8d39a" stroke-width="2" stroke-dasharray="${y===ay2||y===sy?'0':'5 5'}" opacity="${y===ay2||y===sy?1:.5}"/>`);
+  /* sun rays, parallel, until they hit the ground */
+  [40,205,232].forEach(y=>s+=`<line x1="0" y1="${y}" x2="${hitX(y)}" y2="${y}" stroke="#e8d39a" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/>`);
   s+=`<circle cx="14" cy="18" r="11" fill="#f7c948"/><text x="30" y="23" fill="#e8d39a" font-size="13">קרני השמש</text>`;
-  s+=`<line x1="${cx}" y1="${cy}" x2="${sx2}" y2="${sy2}" stroke="#a9bcb4" stroke-dasharray="3 4"/><line x1="${cx}" y1="${cy}" x2="${ax2}" y2="${ay2}" stroke="#a9bcb4" stroke-dasharray="3 4"/>`;
-  s+=`<line x1="${sx}" y1="${sy}" x2="${sx2}" y2="${sy2}" stroke="#f07a4f" stroke-width="5"/><line x1="${ax}" y1="${ay}" x2="${ax2}" y2="${ay2}" stroke="#f07a4f" stroke-width="5"/>`;
-  const [cax,cay]=pt(A,34),[csx,csy]=pt(0,34);
-  s+=`<path d="M${csx} ${csy} A34 34 0 0 1 ${cax} ${cay}" stroke="#e8d39a" stroke-width="2.5" fill="none"/><text x="${cx-72}" y="${cy-4}" fill="#e8d39a" font-size="14" font-weight="700">?</text>`;
-  const ra=A*Math.PI/180;s+=`<path d="M${ax2-26} ${ay2} A26 26 0 0 1 ${ax2-26*Math.cos(ra)} ${ay2-26*Math.sin(ra)}" stroke="#f07a4f" stroke-width="2.5" fill="none"/><text x="${ax2-72}" y="${ay2-8}" fill="#f07a4f" font-size="15" font-weight="700">7.2°</text>`;
-  const [mx,my]=pt(A/2,R+16);
-  s+=`<text x="${mx-50}" y="${my+4}" fill="#e8d39a" font-size="13">800 ק״מ</text>`;
-  s+=`<text x="${sx2-4}" y="${sy2+20}" fill="#f3ead2" font-size="14" text-anchor="end">סייני</text><text x="${ax2+8}" y="${ay2-6}" fill="#f3ead2" font-size="14">אלכסנדריה</text>`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#f3ead2"/><text x="${cx+8}" y="${cy+16}" fill="#a9bcb4" font-size="12">מרכז כדור הארץ</text>`;
+  /* surface arc between the cities = 800 km */
+  const [mx,my]=pt(A/2,R+14);
+  s+=`<path d="M${sx} ${sy} A${R} ${R} 0 0 1 ${ax} ${ay}" stroke="#e8d39a" stroke-width="6" fill="none"/>`;
+  s+=`<text x="${mx-6}" y="${my+5}" fill="#e8d39a" font-size="14" font-weight="700" text-anchor="end">800 ק״מ</text>`;
+  /* radii to the centre and the centre angle */
+  s+=`<line x1="${cx}" y1="${cy}" x2="${sx}" y2="${sy}" stroke="#a9bcb4" stroke-dasharray="3 4"/><line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#a9bcb4" stroke-dasharray="3 4"/>`;
+  const [csx,csy]=pt(0,38),[cax,cay]=pt(A,38),[qx,qy]=pt(A/2,52);
+  s+=`<path d="M${cx} ${cy} L${csx} ${csy} A38 38 0 0 1 ${cax} ${cay}Z" fill="#e8d39a" fill-opacity=".3" stroke="#e8d39a" stroke-width="2"/><text x="${qx}" y="${qy+6}" fill="#e8d39a" font-size="16" font-weight="700" text-anchor="middle">?</text>`;
+  /* Syene: ray runs straight down the stick, no shadow */
+  s+=`<line x1="0" y1="${sy}" x2="${sx}" y2="${sy}" stroke="#e8d39a" stroke-width="2"/>`;
+  /* Alexandria: ray passes the stick top and hits the ground; the shadow lies between */
+  s+=`<path d="M${ax} ${ay} A${R} ${R} 0 0 1 ${hx} ${ay2}" stroke="#05121a" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s+=`<line x1="0" y1="${ay2}" x2="${hx}" y2="${ay2}" stroke="#e8d39a" stroke-width="2"/>`;
+  s+=`<line x1="${sx}" y1="${sy}" x2="${sx2}" y2="${sy2}" stroke="#f07a4f" stroke-width="5" stroke-linecap="round"/><line x1="${ax}" y1="${ay}" x2="${ax2}" y2="${ay2}" stroke="#f07a4f" stroke-width="5" stroke-linecap="round"/>`;
+  const r2=40;
+  s+=`<path d="M${ax2} ${ay2} L${ax2+r2} ${ay2} A${r2} ${r2} 0 0 1 ${ax2+r2*Math.cos(ra)} ${ay2+r2*Math.sin(ra)}Z" fill="#f07a4f" fill-opacity=".35" stroke="#f07a4f" stroke-width="2"/>`;
+  s+=`<text x="${ax2+6}" y="${ay2-8}" fill="#f07a4f" font-size="15" font-weight="700">7.2°</text>`;
+  s+=`<text x="${hx+6}" y="${ay2-12}" fill="#f3ead2" font-size="13">צל</text>`;
+  s+=`<text x="${ax2-4}" y="${ay2-26}" fill="#f3ead2" font-size="14" text-anchor="end">אלכסנדריה</text><text x="${sx2-6}" y="${sy2+20}" fill="#f3ead2" font-size="14" text-anchor="end">סייני</text>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#f3ead2"/><text x="${cx+8}" y="${cy+18}" fill="#a9bcb4" font-size="12">מרכז כדור הארץ</text>`;
   el.innerHTML=s;
 }
 
